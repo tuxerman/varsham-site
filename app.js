@@ -331,7 +331,10 @@
           `<span class="tl"> · ${moonPhaseShort(d)}</span></span></div>` +
         nak2 +
         `<div class="dd-row wide${d.nak2 ? "" : " sep"}"><span class="k">Observances</span>` +
-          `<span class="v ml" style="color:var(--vermilion);font-size:16px">${fest ? esc(fest) : "—"}` +
+          `<span class="v ml" style="color:var(--vermilion);font-size:16px">` +
+          (fest
+            ? `<a href="festivals.html" style="color:inherit;text-decoration:none">${esc(fest)}</a>`
+            : "—") +
           (festEn ? ` <span class="en">${esc(festEn)}</span>` : "") +
           `</span></div>` +
         `<div class="dd-row wide"><span class="k">Holiday</span>` +
