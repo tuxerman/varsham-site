@@ -9,7 +9,9 @@
 /data/*.json
   Cache-Control: public, max-age=86400
 
+# app.js/app.css always revalidate (cheap 304 via ETag) so a deploy never
+# pairs a fresh index.html with a stale script or stylesheet.
 /app.js
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=0, must-revalidate
 /app.css
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=0, must-revalidate
