@@ -364,8 +364,7 @@
             `<span class="v disp">${esc(d.lunarMonth)}</span></div>`
           : "") +
         `<div class="dd-row"><span class="k">Kollavarsham date</span>` +
-          `<span class="v" style="color:var(--vermilion);font-family:Fraunces,Georgia,serif;font-size:17px">` +
-          `${doc.malayalam.kollavarshamYears.join("–")} · ${d.kv}</span></div>` +
+          `<span class="v disp">${doc.malayalam.kollavarshamYears.join("–")} · ${d.kv}</span></div>` +
         `<div class="dd-row"><span class="k">Tithi number</span>` +
           `<span class="v disp">${d.tithi.num} <span style="color:var(--faint)">/ 30</span>` +
           `<span class="tl"> · ${moonPhaseShort(d)}</span></span></div>` +

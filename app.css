@@ -3,6 +3,7 @@
    Besley = the single serif for all Latin; Manjari = Malayalam (old lipi). */
 
 :root {
+  --serif:      "Besley", Georgia, serif;
   --paper:      #f6f3ec;
   --card:       #faf8f2;
   --card-sun:   #f1ecdf;
@@ -24,12 +25,12 @@ html, body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   -webkit-text-size-adjust: 100%;
 }
 
 .ml   { font-family: "Manjari", "Besley", serif; }
-.disp { font-family: "Besley", Georgia, serif; }
+.disp { font-family: var(--serif); }
 
 a { color: var(--vermilion); transition: color 0.3s ease; }
 a:hover { color: #7d2c20; }
@@ -51,7 +52,7 @@ a:hover { color: #7d2c20; }
   padding: 80px 20px;
   text-align: center;
   color: var(--muted);
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   letter-spacing: 0.1em;
 }
 
@@ -81,7 +82,7 @@ a:hover { color: #7d2c20; }
   display: flex;
   gap: 22px;
   margin-left: auto;
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   font-size: 12px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -185,7 +186,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   margin-top: 18px;
 }
 .page-defs dt .tl {
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   font-size: 13px;
   font-style: italic;
   color: var(--muted);
@@ -229,7 +230,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
 .masthead .mh-next { display: none; }        /* desktop uses the .monthnav arrows */
 
 .masthead h1 {
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   font-size: 52px;
   font-weight: 500;
   line-height: 1;
@@ -253,7 +254,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
 /* lunar months + KV year share one quiet serif line under the ML names */
 .masthead .ml-months .lunar,
 .masthead .ml-months .yr {
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   font-size: 15px;
   color: var(--muted);
 }
@@ -289,7 +290,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   border: 1px solid var(--rule);
   background: var(--card);
   color: var(--ink);
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   font-weight: 600;
   font-size: 19px;
   width: 42px;
@@ -312,7 +313,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   border-radius: 999px;
   height: 42px;
   padding: 0 20px;
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   font-weight: 600;
   font-size: 13px;
   letter-spacing: 0.12em;
@@ -348,7 +349,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
 .monthnav .picker-trigger .pt-label { display: none; }   /* mobile only */
 .monthnav .picker-trigger .pt-main,
 .monthnav .picker-trigger .pt-label {
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   font-weight: 600;
   font-size: 13px;
   letter-spacing: 0.1em;
@@ -387,7 +388,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   border: 0;
   background: transparent;
   padding: 14px 6px 12px;
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -414,7 +415,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   padding: 14px 16px 10px;
 }
 .monthnav .picker-yr {
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -429,7 +430,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   border: none;
   background: none;
   color: var(--ink-soft);
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   font-weight: 600;
   font-size: 17px;
   padding: 4px 10px;
@@ -454,7 +455,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   border-radius: 7px;
   background: transparent;
   color: var(--ink-soft);
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   font-size: 13px;
   padding: 11px 0;
   text-align: center;
@@ -511,13 +512,13 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   white-space: nowrap;
 }
 .monthnav .picker-row .r-name.latin {
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   font-size: 15px;
   letter-spacing: 0.01em;
 }
 /* Kollavarsham year — an inline caption on Malayalam rows, not a nav axis */
 .monthnav .picker-row .r-kv {
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   font-size: 11.5px;
   color: var(--faint);
   letter-spacing: 0.02em;
@@ -525,7 +526,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   white-space: nowrap;
 }
 .monthnav .picker-row .r-when {
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   font-size: 12px;
   color: var(--muted);
   letter-spacing: 0.02em;
@@ -542,7 +543,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
 /* adhika masa: the month repeats within the year — mark the 2nd with a + */
 .monthnav .picker-row.adhika .r-name::after {
   content: "+";
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   font-size: 15px;
   font-weight: 600;
   color: var(--vermilion);
@@ -566,7 +567,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
 }
 
 .weekdays span {
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   text-align: center;
   font-size: 13px;
   letter-spacing: 0.22em;
@@ -638,7 +639,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   min-height: 18px;
 }
 .cell .kv {
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   font-size: 14px;
   color: var(--ink-soft);
   letter-spacing: 0.03em;
@@ -652,7 +653,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
 }
 .cell .mtag.muted { color: var(--muted); }
 /* English-mode: same slot, Besley instead of Manjari */
-.cell .mtag.disp { font-family: "Besley", Georgia, serif; font-size: 14px; }
+.cell .mtag.disp { font-family: var(--serif); font-size: 14px; }
 
 .cell .num {
   grid-column: 1;
@@ -662,7 +663,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
 .cell .num .wd,
 .cell .num .kv-b { display: none; }            /* mobile list mode only */
 .cell .num .date {
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   font-size: 40px;
   line-height: 0.95;
   font-weight: 500;
@@ -690,7 +691,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   line-height: 1.3;
   color: var(--vermilion);
 }
-.cell .fest.disp { font-family: "Besley", Georgia, serif; font-size: 12.5px; font-style: italic; }
+.cell .fest.disp { font-family: var(--serif); font-size: 12.5px; font-style: italic; }
 /* Sanskrit amanta lunar-month name, on the day the month starts —
    sits above the moon glyph, top-right of the cell. Muted variant names
    the in-progress lunar month on the grid's first day. */
@@ -717,7 +718,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   color: var(--ink-2);
   line-height: 1.4;
 }
-.cell .nak.disp { font-family: "Besley", Georgia, serif; font-size: 14px; }
+.cell .nak.disp { font-family: var(--serif); font-size: 14px; }
 .cell .nak .nz { color: var(--faint); font-size: 11.5px; }
 .cell .tithi {
   font-family: "Manjari", "Besley", serif;
@@ -725,7 +726,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   color: var(--ink-faint);
   line-height: 1.4;
 }
-.cell .tithi.disp { font-family: "Besley", Georgia, serif; font-size: 13px; }
+.cell .tithi.disp { font-family: var(--serif); font-size: 13px; }
 .cell .tithi .nz { color: var(--faint); font-size: 11px; }
 
 /* moon glyphs (inline svg from JS) */
@@ -736,7 +737,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   display: flex;
   gap: 30px;
   margin-top: 20px;
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   font-size: 12px;
   color: var(--muted);
   align-items: center;
@@ -797,7 +798,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
     border: none;
     background: transparent;
     color: #a99d84;
-    font-family: "Besley", Georgia, serif;
+    font-family: var(--serif);
     font-size: 19px;
     line-height: 1;
     width: 30px;
@@ -814,7 +815,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
     text-align: center;
   }
   .masthead h1 {
-    font-family: "Besley", Georgia, serif;
+    font-family: var(--serif);
     font-size: 21px;
     font-weight: 500;
     color: #f4efe2;
@@ -837,7 +838,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   .masthead .ml-months .names { display: inline; }
   .masthead .ml-months .lunar {
     display: inline;
-    font-family: "Besley", Georgia, serif;
+    font-family: var(--serif);
     font-style: italic;
     font-size: 11px;
     color: #8a7d64;
@@ -967,7 +968,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
     background: transparent;
     border: 1px solid var(--rule);
     border-radius: 10px;
-    font-family: "Besley", Georgia, serif;
+    font-family: var(--serif);
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.14em;
@@ -1024,7 +1025,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   }
   .cell .num .wd {
     display: block;
-    font-family: "Besley", Georgia, serif;
+    font-family: var(--serif);
     font-size: 11px;
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -1038,7 +1039,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   }
   .cell .num .kv-b {
     display: block;
-    font-family: "Besley", Georgia, serif;
+    font-family: var(--serif);
     font-size: 13px;
     color: var(--ink-soft);
     margin-top: 4px;
@@ -1063,7 +1064,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
     line-height: 1.3;
   }
   .cell .pan .mstrip.muted { color: var(--muted); }
-  .cell .pan .mstrip.disp { font-family: "Besley", Georgia, serif; font-size: 13px; }
+  .cell .pan .mstrip.disp { font-family: var(--serif); font-size: 13px; }
 
   /* Sanskrit amanta lunar-month name, on the day the month starts
      (muted variant: the in-progress month on the list's first day) */
@@ -1086,7 +1087,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
     color: var(--vermilion);
     line-height: 1.3;
   }
-  .cell .pan .pan-fest.disp { font-family: "Besley", Georgia, serif; font-size: 13px; font-style: italic; }
+  .cell .pan .pan-fest.disp { font-family: var(--serif); font-size: 13px; font-style: italic; }
 
   .cell .pan .nak {
     display: flex;
@@ -1097,7 +1098,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
     color: var(--ink-2);
     line-height: 1.35;
   }
-  .cell .pan .nak.disp { font-family: "Besley", Georgia, serif; font-size: 19px; }
+  .cell .pan .nak.disp { font-family: var(--serif); font-size: 19px; }
   .cell .pan .nak .nz { color: var(--faint); font-size: 15px; }
   .cell .pan .nak .moon-slot {
     margin-left: auto;
@@ -1112,7 +1113,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
     color: var(--ink-faint);
     line-height: 1.35;
   }
-  .cell .pan .tithi.disp { font-family: "Besley", Georgia, serif; font-size: 14px; }
+  .cell .pan .tithi.disp { font-family: var(--serif); font-size: 14px; }
   .cell .pan .tithi .nz { color: var(--faint); font-size: 13px; }
 }
 
@@ -1153,13 +1154,13 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   margin-top: 8px;
 }
 .dd-head .big .date {
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   font-size: 76px;
   line-height: 1;
   font-weight: 600;
 }
 .dd-head .big .mo {
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   font-size: 18px;
   font-style: italic;
   line-height: 1.25;
@@ -1216,7 +1217,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   margin-top: 2px;
 }
 .dd-feature .lab {
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   font-size: 11px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -1247,7 +1248,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
 /* quiet metadata under the name: value + unit on one line, plain-language end below */
 .dd-feature .meta {
   margin-top: 10px;
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   font-size: 12px;
   color: var(--muted);
 }
@@ -1296,7 +1297,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   padding-top: 24px;
 }
 .dd-row .k {
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   font-size: 11px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -1311,7 +1312,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   margin-left: 5px;
 }
 .dd-row .v.disp {
-  font-family: "Besley", Georgia, serif;
+  font-family: var(--serif);
   font-size: 16px;
   color: #423b30;
 }
