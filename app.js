@@ -137,7 +137,7 @@
     wrap.appendChild(mast);
 
     // month nav — one row, all controls equal weight:
-    //   ‹   [Today]   [ September 2026 · <ML> ▾ ]   ›
+    //   ‹   [Today]   [ November 2026 ▾ ]   ›
     // The middle button opens a month/year picker (buildMonthPicker) instead
     // of the old dd/mm/yyyy triplet. Today sits beside it, same pill style,
     // so the row reads as one "jump to" cluster rather than a stray link.
@@ -163,16 +163,16 @@
       r1.appendChild(bToday);
     }
 
-    r1.appendChild(buildMonthPicker(doc.month, doc.gregorian, mlMonthText));
+    r1.appendChild(buildMonthPicker(doc.month, doc.gregorian));
     r1.appendChild(bNext);
 
     nav.appendChild(r1);
     wrap.appendChild(nav);
 
-    // weekday header (Monday-start; Sat + Sun flagged)
+    // weekday header (Monday-start; Sunday flagged, as on Kerala calendars)
     const wk = el("div", "weekdays");
     WD_ORDER.forEach((w) => {
-      const s = el("span", (w === "Sat" || w === "Sun") ? "wknd" : null, w);
+      const s = el("span", w === "Sun" ? "wknd" : null, w);
       wk.appendChild(s);
     });
     wrap.appendChild(wk);
@@ -188,7 +188,7 @@
     leg.innerHTML =
       `<span class="item">${MOON.full} Purnima</span>` +
       `<span class="item">${MOON.new} Amavasya</span>` +
-      `<span>Kollavarsham date &amp; festivals in vermilion</span>` +
+      `<span>Festivals &amp; month starts in vermilion</span>` +
       `<span class="push">Tithi &amp; nakshatram end in nazhika–vinazhika from sunrise</span>`;
     wrap.appendChild(leg);
 
@@ -423,7 +423,7 @@
   }
 
   const fmtNazhika = (s) =>
-    (s || "").replace("-", '<span style="color:#c3b8a0">–</span>');
+    (s || "").replace("-", '<span style="color:var(--faint)">–</span>');
 
   // "NN-VV" nazhika–vinazhika is a pure duration after sunrise:
   //   1 nazhika = 24 min, 1 vinazhika = 24 s (1/60 nazhika).
@@ -538,26 +538,24 @@
   };
 
   // Trigger button + popover that replaces the old dd/mm/yyyy typing form.
-  // Trigger shows the current month (Gregorian + Malayalam, same info the
-  // masthead already states); the popover has three tabs — English (a 3x4
-  // Gregorian-month grid, clamped to what INDEX has), Malayalam (Kollavarsham
-  // months as a list), Lunar (Sanskrit amanta months as a list). Picking any
-  // entry routes to a Gregorian "YYYY-MM". On phones the panel is a bottom
-  // sheet (see .picker-panel in the max-width:640px block).
-  function buildMonthPicker(monthKey, gregorianText, mlText) {
+  // On desktop the trigger names the Gregorian month, so it labels what the
+  // ‹ › on either side step through; on phones those arrows live in the band
+  // above, so it says "Go to month" instead (CSS in the max-width:640px
+  // block does the swap). The popover has three tabs — English (a 3x4
+  // Gregorian-month grid, clamped to what INDEX has), Malayalam
+  // (Kollavarsham months as a list), Lunar (Sanskrit amanta months as a
+  // list). Picking any entry routes to a Gregorian "YYYY-MM". On phones the
+  // panel is a bottom sheet (see .picker-panel in the max-width:640px block).
+  function buildMonthPicker(monthKey, gregorianText) {
     const wrap = el("div", "picker");
     const trigger = el("button", "picker-trigger disp", "");
     trigger.type = "button";
+    trigger.title = "Go to month";
     trigger.setAttribute("aria-haspopup", "true");
     trigger.setAttribute("aria-expanded", "false");
-    // Desktop shows the current month (pt-main/dot/ml); phones show the plain
-    // "Go to month" label instead (pt-label) — the month is already in the
-    // pinned band right above. CSS in the max-width:640px block does the swap.
     trigger.innerHTML =
-      `<span class="pt-label disp">Go to month</span>` +
       `<span class="pt-main">${esc(gregorianText)}</span>` +
-      `<span class="pt-dot">•</span>` +
-      `<span class="pt-ml ml">${esc(mlText)}</span>` +
+      `<span class="pt-label">Go to month</span>` +
       `<svg class="pt-caret" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>`;
     wrap.appendChild(trigger);
 

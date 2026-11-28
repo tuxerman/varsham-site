@@ -11,10 +11,10 @@
   --rule-soft:  #ece7db;
   --ink:        #262019;
   --ink-2:      #2c261e;
-  --ink-soft:   #6b6154;
-  --ink-faint:  #837a68;
-  --muted:      #9a9080;
-  --faint:      #a89d89;
+  --ink-soft:   #5c564d;
+  --ink-faint:  #69635a;
+  --muted:      #77726a;
+  --faint:      #8c877e;
   --vermilion:  #9c3b2e;
 }
 
@@ -80,6 +80,7 @@ a:hover { color: #7d2c20; }
 .site-header .site-nav {
   display: flex;
   gap: 22px;
+  margin-left: auto;
   font-family: "Besley", Georgia, serif;
   font-size: 12px;
   letter-spacing: 0.16em;
@@ -103,7 +104,6 @@ a:hover { color: #7d2c20; }
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-left: auto;
   padding: 3px 12px;
   border: 1px solid rgba(244, 239, 226, 0.3);
   border-radius: 999px;
@@ -250,21 +250,16 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   color: #423b30;
 }
 .masthead .ml-months .names { display: block; }
-.masthead .ml-months .lunar {
-  display: block;
-  font-family: "Manjari", "Besley", serif;
-  font-size: 14px;
-  color: var(--muted);
-  margin-top: 1px;
-}
+/* lunar months + KV year share one quiet serif line under the ML names */
+.masthead .ml-months .lunar,
 .masthead .ml-months .yr {
-  display: block;
   font-family: "Besley", Georgia, serif;
-  font-size: 13px;
-  letter-spacing: 0.14em;
+  font-size: 15px;
   color: var(--muted);
-  margin-top: 2px;
 }
+.masthead .ml-months .lunar { font-style: italic; }
+.masthead .ml-months .yr { letter-spacing: 0.04em; }
+.masthead .ml-months .lunar + .yr::before { content: " · "; color: var(--faint); }
 
 /* month navigation — one centred "jump to" row:
      ‹   [Today]   [ September 2026 · <ML> ▾ ]   ›
@@ -297,8 +292,8 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   font-family: "Besley", Georgia, serif;
   font-weight: 600;
   font-size: 19px;
-  width: 46px;
-  height: 46px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   cursor: pointer;
   line-height: 1;
@@ -315,7 +310,8 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   align-items: center;
   border: 1px solid var(--vermilion);
   border-radius: 999px;
-  padding: 9px 20px;
+  height: 42px;
+  padding: 0 20px;
   font-family: "Besley", Georgia, serif;
   font-weight: 600;
   font-size: 13px;
@@ -344,11 +340,14 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   border: 1px solid var(--rule);
   border-radius: 999px;
   background: var(--card);
-  padding: 9px 18px;
+  height: 42px;
+  padding: 0 18px;
   line-height: 1;
 }
 .monthnav .picker-trigger:hover { background: #f0ece1; }
-.monthnav .picker-trigger .pt-main {
+.monthnav .picker-trigger .pt-label { display: none; }   /* mobile only */
+.monthnav .picker-trigger .pt-main,
+.monthnav .picker-trigger .pt-label {
   font-family: "Besley", Georgia, serif;
   font-weight: 600;
   font-size: 13px;
@@ -356,13 +355,6 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   text-transform: uppercase;
   color: var(--ink);
 }
-.monthnav .picker-trigger .pt-dot { color: var(--faint); }
-.monthnav .picker-trigger .pt-ml {
-  font-family: "Manjari", "Besley", serif;
-  font-size: 16px;
-  color: #6b6154;
-}
-.monthnav .picker-trigger .pt-label { display: none; }   /* mobile only */
 .monthnav .picker-trigger .pt-caret { color: var(--faint); flex-shrink: 0; }
 .monthnav .picker-trigger[aria-expanded="true"] { background: #f0ece1; border-color: var(--faint); }
 
@@ -648,7 +640,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
 .cell .kv {
   font-family: "Besley", Georgia, serif;
   font-size: 14px;
-  color: var(--vermilion);
+  color: var(--ink-soft);
   letter-spacing: 0.03em;
 }
 .cell .mtag {
@@ -676,8 +668,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   font-weight: 500;
   color: var(--ink);
 }
-.cell.sun .num .date,
-.cell.sat .num .date { color: var(--vermilion); }
+.cell.sun .num .date { color: var(--vermilion); }
 
 .cell .pan .mstrip { display: none; }          /* mobile list mode only */
 .cell .pan .pan-fest { display: none; }         /* mobile list mode only — desktop uses .aside .fest */
@@ -695,11 +686,11 @@ html[data-lang="ml"] .lang-toggle .lt-en {
 }
 .cell .fest {
   font-family: "Manjari", "Besley", serif;
-  font-size: 12px;
+  font-size: 13.5px;
   line-height: 1.3;
   color: var(--vermilion);
 }
-.cell .fest.disp { font-family: "Besley", Georgia, serif; font-size: 11px; font-style: italic; }
+.cell .fest.disp { font-family: "Besley", Georgia, serif; font-size: 12.5px; font-style: italic; }
 /* Sanskrit amanta lunar-month name, on the day the month starts —
    sits above the moon glyph, top-right of the cell. Muted variant names
    the in-progress lunar month on the grid's first day. */
@@ -735,7 +726,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   line-height: 1.4;
 }
 .cell .tithi.disp { font-family: "Besley", Georgia, serif; font-size: 13px; }
-.cell .tithi .nz { color: #b0a68f; font-size: 11px; }
+.cell .tithi .nz { color: var(--faint); font-size: 11px; }
 
 /* moon glyphs (inline svg from JS) */
 .moon { width: 16px; height: 16px; display: block; }
@@ -747,7 +738,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   margin-top: 20px;
   font-family: "Besley", Georgia, serif;
   font-size: 12px;
-  color: #8a8072;
+  color: var(--muted);
   align-items: center;
   flex-wrap: wrap;
 }
@@ -846,7 +837,8 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   .masthead .ml-months .names { display: inline; }
   .masthead .ml-months .lunar {
     display: inline;
-    font-family: "Manjari", "Besley", serif;
+    font-family: "Besley", Georgia, serif;
+    font-style: italic;
     font-size: 11px;
     color: #8a7d64;
   }
@@ -855,8 +847,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
 
   /* mobile nav: two labelled pills, one line, pinned under the band:
        [ Today ]   [ Go to month ▾ ]
-     The ‹ › and the month name live in the band above, so the picker
-     trigger here just says "Go to month" (pt-label; pt-main/dot/ml hidden). */
+     The ‹ › live in the band above, so only the two pills remain here. */
   .monthnav {
     position: sticky;
     top: calc(var(--hdr-h) + var(--band-h));
@@ -873,7 +864,8 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   .monthnav .today-btn {
     color: var(--vermilion);
     border-color: var(--vermilion);
-    padding: 8px 15px;
+    height: 36px;
+    padding: 0 15px;
     font-size: 12px;
     letter-spacing: 0.09em;
   }
@@ -882,20 +874,11 @@ html[data-lang="ml"] .lang-toggle .lt-en {
 
   .monthnav .picker-trigger {
     gap: 7px;
-    padding: 8px 15px;
+    height: 36px;
+    padding: 0 15px;
   }
-  .monthnav .picker-trigger .pt-main,
-  .monthnav .picker-trigger .pt-dot,
-  .monthnav .picker-trigger .pt-ml { display: none; }
-  .monthnav .picker-trigger .pt-label {
-    display: inline;
-    font-family: "Besley", Georgia, serif;
-    font-weight: 600;
-    font-size: 12px;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    color: var(--ink);
-  }
+  .monthnav .picker-trigger .pt-main { display: none; }
+  .monthnav .picker-trigger .pt-label { display: inline; font-size: 12px; letter-spacing: 0.09em; }
 
   .weekdays, .legend { display: none; }
 
@@ -1047,8 +1030,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
     text-transform: uppercase;
     color: var(--faint);
   }
-  .cell.sun .num .wd,
-  .cell.sat .num .wd { color: #c56b5c; }
+  .cell.sun .num .wd { color: #c56b5c; }
   .cell .num .date {
     font-size: 40px;
     line-height: 1;
@@ -1058,7 +1040,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
     display: block;
     font-family: "Besley", Georgia, serif;
     font-size: 13px;
-    color: var(--vermilion);
+    color: var(--ink-soft);
     margin-top: 4px;
   }
 
@@ -1131,7 +1113,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
     line-height: 1.35;
   }
   .cell .pan .tithi.disp { font-family: "Besley", Georgia, serif; font-size: 14px; }
-  .cell .pan .tithi .nz { color: #b0a68f; font-size: 13px; }
+  .cell .pan .tithi .nz { color: var(--faint); font-size: 13px; }
 }
 
 /* the in-nak moon slot is mobile-only; on desktop the moon shows in .aside */
