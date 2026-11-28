@@ -20,10 +20,30 @@
 
   const app = document.getElementById("app");
   const dlg = document.getElementById("day-detail");
+  const langToggle = document.getElementById("lang-toggle");
 
   let INDEX = null;      // { months: [...], build: "..." }
   let current = null;    // "YYYY-MM"
   const cache = new Map(); // month -> parsed json
+
+  // -------------------------------------------------------------- language
+  // Which language leads in the day-detail dialog's bilingual fields
+  // (grid cells already show Malayalam as primary everywhere). Persisted
+  // so a return visit keeps the choice.
+  let lang = localStorage.getItem("varsham-lang") === "ml" ? "ml" : "en";
+  document.documentElement.setAttribute("data-lang", lang);
+
+  if (langToggle) {
+    langToggle.addEventListener("click", async () => {
+      lang = lang === "en" ? "ml" : "en";
+      localStorage.setItem("varsham-lang", lang);
+      document.documentElement.setAttribute("data-lang", lang);
+      if (dlg.open) dlg.close();
+      // route() skips render() when the month hasn't changed, so re-render
+      // the current month directly to pick up the new language.
+      if (current && cache.has(current)) render(cache.get(current));
+    });
+  }
 
   // ---------------------------------------------------------------- helpers
 
@@ -61,18 +81,24 @@
   const HALF_MOON =
     '<svg viewBox="0 0 20 20" width="14" height="14"><path d="M10 2 a8 8 0 0 1 0 16 a5.5 8 0 0 0 0 -16" fill="#262019"/><circle cx="10" cy="10" r="8" fill="none" stroke="#262019" stroke-width="1"/></svg>';
 
-  const festText = (d) =>
-    (d.festivalsMl && d.festivalsMl.length ? d.festivalsMl
-      : (d.festivalsEn && d.festivalsEn.length ? d.festivalsEn
+  // Festival text in whichever language currently leads; falls back to
+  // the other language (or plain `events`) if that list is empty.
+  const festText = (d) => {
+    const primary = lang === "en" ? d.festivalsEn : d.festivalsMl;
+    const fallback = lang === "en" ? d.festivalsMl : d.festivalsEn;
+    return (primary && primary.length ? primary
+      : (fallback && fallback.length ? fallback
         : (d.events || []))).join(", ");
+  };
 
-  // English gloss for the observances row, only when it differs from the
-  // Malayalam text we're already showing.
-  const festTextEn = (d) => {
+  // Gloss for the observances row in the OTHER language, only when it
+  // differs from the festText() we're already showing as primary.
+  const festTextGloss = (d) => {
     if (!(d.festivalsMl && d.festivalsMl.length)) return "";
     if (!(d.festivalsEn && d.festivalsEn.length)) return "";
-    const en = d.festivalsEn.join(", ");
-    return en === d.festivalsMl.join(", ") ? "" : en;
+    const ml = d.festivalsMl.join(", "), en = d.festivalsEn.join(", ");
+    if (ml === en) return "";
+    return lang === "en" ? ml : en;
   };
 
   // ------------------------------------------------------------- rendering
@@ -201,15 +227,23 @@
     // navigate to the day so the URL is shareable; route() opens the detail
     cell.addEventListener("click", () => { location.hash = `#/${d.date}`; });
 
+    // Grid cells lead with whichever language the toggle picked; the font
+    // class (.ml / .disp) follows the same choice so Manjari/Besley render.
+    const fontCls = lang === "ml" ? "ml" : "disp";
+    const kvMonthName = lang === "ml" ? d.kvMonth.ml : d.kvMonth.en;
+    const nakName = lang === "ml" ? d.nak.ml : (d.nak.en || d.nak.ml);
+    const tithiName = lang === "ml" ? d.tithi.ml : (d.tithi.en || d.tithi.ml);
+
     const moon = d.moon ? MOON[d.moon] : "";
     const fest = festText(d);
-    const festHtml = fest ? `<span class="fest ml">${esc(fest)}</span>` : "";
+    const festHtml = fest ? `<span class="fest ${fontCls}">${esc(fest)}</span>` : "";
     // Same text, second slot: the desktop cell shows it in .aside (top-right);
     // the phone list has no .aside, so it rides at the top of .pan in vermilion.
-    const panFestHtml = fest ? `<div class="pan-fest ml">${esc(fest)}</div>` : "";
+    const panFestHtml = fest ? `<div class="pan-fest ${fontCls}">${esc(fest)}</div>` : "";
     // Sanskrit amanta lunar-month name: on the day the month begins, and —
     // like the KV month tag — muted on the grid's first day so the
-    // in-progress lunar month is named too.
+    // in-progress lunar month is named too. (Latin transliteration only —
+    // no separate Malayalam form in the data — so the toggle doesn't apply.)
     const lunarName = d.lunarMonthStart || (isFirst ? d.lunarMonth : "");
     const lunarHtml = lunarName
       ? `<span class="lunar-month${d.lunarMonthStart ? "" : " muted"}">${esc(lunarName)}</span>`
@@ -222,16 +256,16 @@
     //  (grid's first day: also show the in-progress month, muted, no border.)
     let monthStrip = "";
     if (d.monthStart) {
-      monthStrip = `<div class="mstrip ml">${esc(d.kvMonth.ml)} 1</div>`;
+      monthStrip = `<div class="mstrip ${fontCls}">${esc(kvMonthName)} 1</div>`;
     } else if (isFirst) {
-      monthStrip = `<div class="mstrip muted ml">${esc(d.kvMonth.ml)} ${d.kv}</div>`;
+      monthStrip = `<div class="mstrip muted ${fontCls}">${esc(kvMonthName)} ${d.kv}</div>`;
     }
     const kvUnderDate = (d.monthStart || isFirst) ? "" : `<span class="kv-b">${d.kv}</span>`;
 
     // month tag kept for the DESKTOP grid (top-right of the cell)
     let tag = "";
-    if (d.monthStart) tag = `<span class="mtag">${esc(d.kvMonth.ml)} 1</span>`;
-    else if (isFirst) tag = `<span class="mtag muted">${esc(d.kvMonth.ml)}</span>`;
+    if (d.monthStart) tag = `<span class="mtag ${fontCls}">${esc(kvMonthName)} 1</span>`;
+    else if (isFirst) tag = `<span class="mtag muted ${fontCls}">${esc(kvMonthName)}</span>`;
     const kvHtml = d.monthStart ? "" : `<span class="kv">${d.kv}</span>`;
 
     // One structure, reflowed per breakpoint by CSS.
@@ -247,10 +281,10 @@
         monthStrip +
         (lunarName ? `<div class="pan-lunar${d.lunarMonthStart ? "" : " muted"}">${esc(lunarName)}</div>` : "") +
         panFestHtml +
-        `<div class="nak ml">${esc(d.nak.ml)} <span class="nz">${d.nak.endNazhika}</span>` +
+        `<div class="nak ${fontCls}">${esc(nakName)} <span class="nz">${d.nak.endNazhika}</span>` +
           (moon ? `<span class="moon-slot">${moon}</span>` : "") +
         `</div>` +
-        `<div class="tithi ml">${esc(d.tithi.ml)} <span class="nz">${d.tithi.endNazhika}</span></div>` +
+        `<div class="tithi ${fontCls}">${esc(tithiName)} <span class="nz">${d.tithi.endNazhika}</span></div>` +
       `</div>`;
     return cell;
   }
@@ -260,16 +294,26 @@
   function openDetail(d, doc) {
     const paksha = PAKSHA_ML[d.tithi.paksha] || "";
     const [gMonth, gYear] = doc.gregorian.split(" ");
+
+    // Only the panchangam DATA fields (nakshatram, tithi, month names,
+    // festival text) flip primary/secondary with the language toggle.
+    // Labels, the weekday name, and the holiday status stay fixed English —
+    // they're UI chrome, not calendar data.
+    // .primary/.gloss carry the size+color; .ml/.disp carry the font.
+    const pair = (mlText, enText, glossCls) => lang === "ml"
+      ? `<span class="primary ml">${esc(mlText)}</span>` +
+        (enText ? ` <span class="gloss disp ${glossCls}">${esc(enText)}</span>` : "")
+      : `<span class="primary disp">${esc(enText || mlText)}</span>` +
+        (enText ? ` <span class="gloss ml ${glossCls}">${esc(mlText)}</span>` : "");
+
     const nak2 = d.nak2
       ? `<div class="dd-row wide sep"><span class="k">Second nakshatram</span>` +
-        `<span class="v"><span class="ml">${esc(d.nak2.ml)}</span>` +
-        (d.nak2.en ? ` <span class="en">${esc(d.nak2.en)}</span>` : "") +
+        `<span class="v">${pair(d.nak2.ml, d.nak2.en, "en")}` +
         ` <span class="tl">ends ${d.nak2.endNazhika}</span></span></div>`
       : "";
     const fest = festText(d);
-    const festEn = festTextEn(d);
-    const holiday = d.publicHoliday
-      ? "Public" : (d.bankHoliday ? "Bank" : "—");
+    const festGloss = festTextGloss(d);
+    const holiday = d.publicHoliday ? "Public" : (d.bankHoliday ? "Bank" : "—");
 
     dlg.innerHTML =
       `<button class="dd-close" aria-label="Close">×</button>` +
@@ -286,9 +330,7 @@
             `<path d="M20 2 L23.6 14.5 L36.5 14.5 L26 22.3 L29.8 34.8 L20 27 L10.2 34.8 L14 22.3 L3.5 14.5 L16.4 14.5 Z" fill="#262019"/>` +
           `</svg></div>` +
           `<div class="grow"><div class="lab">Nakshatram</div>` +
-            `<div class="name">${esc(d.nak.ml)}` +
-              (d.nak.en ? ` <span class="en">${esc(d.nak.en)}</span>` : "") +
-            `</div>` +
+            `<div class="name">${pair(d.nak.ml, d.nak.en, "en")}</div>` +
             `<div class="meta">` +
               `<div class="mrow"><span class="n">${fmtNazhika(d.nak.endNazhika)}</span> ` +
                 `<span class="u">nazhika · vinazhika</span></div>` +
@@ -304,8 +346,7 @@
             `<circle cx="18" cy="26" r="1.6" fill="#262019"/>` +
           `</svg></div>` +
           `<div class="grow"><div class="lab">Tithi</div>` +
-            `<div class="name">${esc(d.tithi.ml)}` +
-              (d.tithi.en ? ` <span class="en">${esc(d.tithi.en)}</span>` : "") +
+            `<div class="name">${pair(d.tithi.ml, d.tithi.en, "en")}` +
               (paksha ? ` <span class="paksha ml">· ${paksha}</span>` : "") +
             `</div>` +
             `<div class="meta">` +
@@ -317,8 +358,7 @@
 
         `<div class="dd-grid">` +
         `<div class="dd-row"><span class="k">Malayalam month</span>` +
-          `<span class="v"><span class="ml">${esc(d.kvMonth.ml)}</span> ` +
-          `<span class="tl">${d.kvMonth.en}</span></span></div>` +
+          `<span class="v">${pair(d.kvMonth.ml, d.kvMonth.en, "tl")}</span></div>` +
         (d.lunarMonth
           ? `<div class="dd-row"><span class="k">Lunar month</span>` +
             `<span class="v disp">${esc(d.lunarMonth)}</span></div>`
@@ -331,11 +371,11 @@
           `<span class="tl"> · ${moonPhaseShort(d)}</span></span></div>` +
         nak2 +
         `<div class="dd-row wide${d.nak2 ? "" : " sep"}"><span class="k">Observances</span>` +
-          `<span class="v ml" style="color:var(--vermilion);font-size:16px">` +
+          `<span class="v ${lang === "ml" ? "ml" : "disp"}" style="color:var(--vermilion);font-size:16px">` +
           (fest
             ? `<a href="festivals.html" style="color:inherit;text-decoration:none">${esc(fest)}</a>`
             : "—") +
-          (festEn ? ` <span class="en">${esc(festEn)}</span>` : "") +
+          (festGloss ? ` <span class="gloss ${lang === "ml" ? "disp" : "ml"}">${esc(festGloss)}</span>` : "") +
           `</span></div>` +
         `<div class="dd-row wide"><span class="k">Holiday</span>` +
           `<span class="v disp" style="color:var(--muted);font-size:14px">${holiday}</span></div>` +
