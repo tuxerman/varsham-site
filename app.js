@@ -27,10 +27,10 @@
   const cache = new Map(); // month -> parsed json
 
   // -------------------------------------------------------------- language
-  // Which language leads in the day-detail dialog's bilingual fields
-  // (grid cells already show Malayalam as primary everywhere). Persisted
-  // so a return visit keeps the choice.
-  let lang = localStorage.getItem("varsham-lang") === "ml" ? "ml" : "en";
+  // Which language the panchangam data (nakshatram, tithi, month names,
+  // festivals) shows in, in the grid and the day view. Malayalam unless the
+  // visitor picked English; persisted so a return visit keeps the choice.
+  let lang = localStorage.getItem("varsham-lang") === "en" ? "en" : "ml";
   document.documentElement.setAttribute("data-lang", lang);
 
   if (langToggle) {
