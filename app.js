@@ -137,11 +137,11 @@
     wrap.appendChild(mast);
 
     // month nav — one row, all controls equal weight:
-    //   ‹   [Today]   [ November 2026 ▾ ]   ›
+    //   ‹   [Today]   [ November 2026 ▾ ]   ›   [ Look up date ▾ ]
     // The middle button opens a month/year picker (buildMonthPicker) instead
     // of the old dd/mm/yyyy triplet. Today sits beside it, same pill style,
     // so the row reads as one "jump to" cluster rather than a stray link.
-    // A future free-text search slots in here too, as another equal pill.
+    // "Look up date" sits outside the arrows (they page months, it doesn't).
     const nav = el("div", "monthnav");
     const r1 = el("div", "nav-row nav-jump");
 
@@ -165,6 +165,7 @@
 
     r1.appendChild(buildMonthPicker(doc.month, doc.gregorian));
     r1.appendChild(bNext);
+    r1.appendChild(buildMonthPicker(doc.month, null, "fest"));
 
     nav.appendChild(r1);
     wrap.appendChild(nav);
@@ -495,19 +496,29 @@
   // cached for calendar nav anyway) and scan their days. Both lists come out
   // in Gregorian-date order. Result shape, cached in monthStarts.get(Y):
   //   { ml:    [{ date, monthKey, en, ml, kvYear }],   // KV solar months
-  //     lunar: [{ date, monthKey, name, adhika }] }      // Sanskrit amanta
+  //     lunar: [{ date, monthKey, name, adhika }],     // Sanskrit amanta
+  //     fest:  [{ date, monthKey, en, ml }] }          // "Look up date" list
   const monthStarts = new Map();
+
+  // Observances that fall every month (Pradosham, Purnima, …) would swamp
+  // the "Look up date" list; anything seen more than this often in a year
+  // is left out. Real festivals land at most 2–3 times (adhika masa, or a
+  // Dhanu star in both January and December).
+  const FEST_MAX_PER_YEAR = 3;
 
   async function buildYearStarts(year) {
     if (monthStarts.has(year)) return monthStarts.get(year);
     const keys = INDEX.months.filter((m) => m.startsWith(String(year) + "-"));
     const docs = await Promise.all(keys.map((k) => loadMonth(k).catch(() => null)));
-    const ml = [], lunar = [];
+    const ml = [], lunar = [], festAll = [];
     const seenLunar = new Set();
     docs.forEach((doc) => {
       if (!doc) return;
       const kvSpan = doc.malayalam.kollavarshamYears || [];
       (doc.malayalam.days || []).forEach((d) => {
+        (d.festivalsEn || []).forEach((en, i) => {
+          festAll.push({ date: d.date, monthKey: doc.month, en, ml: (d.festivalsMl || [])[i] || en });
+        });
         if (d.monthStart && d.kvMonth) {
           // KV year shown as an inline caption only (no grouping). A KV year
           // runs Chingam→Karkidakam, so in a file spanning two (…, N+1) the
@@ -526,7 +537,12 @@
     });
     ml.sort((a, b) => a.date < b.date ? -1 : 1);
     lunar.sort((a, b) => a.date < b.date ? -1 : 1);
-    const out = { ml, lunar };
+    const perName = new Map();
+    festAll.forEach((f) => perName.set(f.en, (perName.get(f.en) || 0) + 1));
+    const fest = festAll
+      .filter((f) => perName.get(f.en) <= FEST_MAX_PER_YEAR)
+      .sort((a, b) => a.date < b.date ? -1 : (a.date > b.date ? 1 : 0));
+    const out = { ml, lunar, fest };
     monthStarts.set(year, out);
     return out;
   }
@@ -545,16 +561,24 @@
   // (Kollavarsham months as a list), Lunar (Sanskrit amanta months as a
   // list). Picking any entry routes to a Gregorian "YYYY-MM". On phones the
   // panel is a bottom sheet (see .picker-panel in the max-width:640px block).
-  function buildMonthPicker(monthKey, gregorianText) {
+  //
+  // kind "fest" reuses the same popover/sheet and ‹ year › head for the
+  // "Look up date" pill: no tabs, one list of the year's festivals in date
+  // order; picking one opens that day.
+  function buildMonthPicker(monthKey, gregorianText, kind = "month") {
+    const isFest = kind === "fest";
+    const title = isFest ? "Look up date" : "Go to month";
     const wrap = el("div", "picker");
     const trigger = el("button", "picker-trigger disp", "");
     trigger.type = "button";
-    trigger.title = "Go to month";
+    trigger.title = title;
     trigger.setAttribute("aria-haspopup", "true");
     trigger.setAttribute("aria-expanded", "false");
     trigger.innerHTML =
-      `<span class="pt-main">${esc(gregorianText)}</span>` +
-      `<span class="pt-label">Go to month</span>` +
+      (isFest
+        ? `<span class="pt-fixed">${title}</span>`
+        : `<span class="pt-main">${esc(gregorianText)}</span>` +
+          `<span class="pt-label">${title}</span>`) +
       `<svg class="pt-caret" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>`;
     wrap.appendChild(trigger);
 
@@ -650,10 +674,47 @@
       });
     };
 
+    const renderFest = (body) => {
+      body.appendChild(renderHead(String(panelYear)));
+      const list = el("div", "picker-list");
+      list.appendChild(el("div", "picker-loading disp", "Loading…"));
+      body.appendChild(list);
+      buildYearStarts(panelYear).then((starts) => {
+        if (!panel || !body.isConnected) return;
+        list.innerHTML = "";
+        if (!starts.fest.length) {
+          list.appendChild(el("div", "picker-loading disp", "No data for this year."));
+          return;
+        }
+        const today = todayISO();
+        starts.fest.forEach((f) => {
+          const row = el("button", `picker-row${f.date < today ? " past" : ""}`);
+          row.type = "button";
+          const name = lang === "ml"
+            ? `<span class="r-name fest ml">${esc(f.ml)}</span>`
+            : `<span class="r-name fest latin disp">${esc(f.en)}</span>`;
+          row.innerHTML =
+            `<span class="r-lead">${name}</span>` +
+            `<span class="r-when disp">${fmtStartWhen(f.date)}</span>`;
+          row.addEventListener("click", () => {
+            closePanel();
+            if (location.hash === `#/${f.date}`) route();
+            else location.hash = `#/${f.date}`;
+          });
+          list.appendChild(row);
+        });
+        // this year: start at the next festival; other years: at the top
+        const next = list.querySelector(".picker-row:not(.past)");
+        // (scroll the list only — scrollIntoView would also move the page)
+        if (next) list.scrollTop = next.offsetTop - list.offsetTop - 6;
+      });
+    };
+
     const renderBody = () => {
       const body = panel.querySelector(".picker-body");
       body.innerHTML = "";
-      if (pickerTab === "ml") renderList(body, "ml");
+      if (isFest) renderFest(body);
+      else if (pickerTab === "ml") renderList(body, "ml");
       else if (pickerTab === "lunar") renderList(body, "lunar");
       else renderEnglish(body);
     };
@@ -661,8 +722,27 @@
     const renderPanel = () => {
       panel.innerHTML = "";
       if (scrim) panel.appendChild(el("div", "sheet-grip"));
-      if (scrim) panel.appendChild(el("div", "sheet-title disp", "Go to month"));
+      if (scrim) panel.appendChild(el("div", "sheet-title disp", title));
 
+      if (!isFest) panel.appendChild(renderTabs());
+
+      panel.appendChild(el("div", "picker-body"));
+      renderBody();
+
+      if (isFest) {
+        panel.appendChild(el("div", "picker-foot disp",
+          `<a href="festivals.html">How these dates are worked out&nbsp;›</a>`));
+      }
+
+      if (scrim) {
+        const close = el("button", "sheet-close disp", "Close");
+        close.type = "button";
+        close.addEventListener("click", () => { closePanel(); trigger.focus(); });
+        panel.appendChild(close);
+      }
+    };
+
+    const renderTabs = () => {
       const tabs = el("div", "picker-tabs");
       tabs.setAttribute("role", "tablist");
       const TABDEF = [
@@ -685,17 +765,7 @@
         });
         tabs.appendChild(b);
       });
-      panel.appendChild(tabs);
-
-      panel.appendChild(el("div", "picker-body"));
-      renderBody();
-
-      if (scrim) {
-        const close = el("button", "sheet-close disp", "Close");
-        close.type = "button";
-        close.addEventListener("click", () => { closePanel(); trigger.focus(); });
-        panel.appendChild(close);
-      }
+      return tabs;
     };
 
     trigger.addEventListener("click", () => {
