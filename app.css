@@ -200,16 +200,32 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   line-height: 1.65;
   color: var(--ink-faint);
 }
+/* a small pill, like the calendar's Go to month button (sized on the <a>:
+   `.page p` would otherwise win on the paragraph) */
 .page-back {
   margin-top: 44px;
-  padding-top: 20px;
+  padding-top: 24px;
   border-top: 1px solid var(--rule);
+}
+.page-back a {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
   font-family: var(--ui);
   font-weight: 500;
-  font-size: 12px;
+  font-size: 11.5px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+  line-height: 1;
+  transition: background-color 0.3s ease;
 }
+.page-back a:hover { background: #f0ece1; color: var(--ink); }
 
 @media (max-width: 640px) {
   .page { padding: 36px 20px 64px; }
@@ -297,9 +313,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   border: 1px solid var(--rule);
   background: var(--card);
   color: var(--ink);
-  font-family: var(--ui);
-  font-weight: 500;
-  font-size: 19px;
+  padding: 0;
   width: 42px;
   height: 42px;
   border-radius: 50%;
@@ -335,11 +349,11 @@ html[data-lang="ml"] .lang-toggle .lt-en {
 /* month/year picker: a pill trigger (same height family as Today) that
    opens a popover with three tabs — English (3x4 Gregorian grid),
    Malayalam (Kollavarsham months), Lunar (Sanskrit amanta months).
-   On phones the panel becomes a bottom sheet (see the max-width:640px
-   block near the end of this file).                                     */
-.monthnav .picker { position: relative; }
+   On phones the panel opens full-screen in a <dialog> (see the
+   max-width:640px block near the end of this file).                     */
+.picker { position: relative; }
 
-.monthnav .picker-trigger {
+.picker-trigger {
   appearance: none;
   cursor: pointer;
   display: inline-flex;
@@ -352,11 +366,11 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   padding: 0 18px;
   line-height: 1;
 }
-.monthnav .picker-trigger:hover { background: #f0ece1; }
-.monthnav .picker-trigger .pt-label { display: none; }   /* mobile only */
-.monthnav .picker-trigger .pt-main,
-.monthnav .picker-trigger .pt-label,
-.monthnav .picker-trigger .pt-fixed {
+.picker-trigger:hover { background: #f0ece1; }
+.picker-trigger .pt-label { display: none; }   /* mobile only */
+.picker-trigger .pt-main,
+.picker-trigger .pt-label,
+.picker-trigger .pt-fixed {
   font-family: var(--ui);
   font-weight: 500;
   font-size: 13px;
@@ -364,10 +378,10 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   text-transform: uppercase;
   color: var(--ink);
 }
-.monthnav .picker-trigger .pt-caret { color: var(--faint); flex-shrink: 0; }
-.monthnav .picker-trigger[aria-expanded="true"] { background: #f0ece1; border-color: var(--faint); }
+.picker-trigger .pt-caret { color: var(--faint); flex-shrink: 0; }
+.picker-trigger[aria-expanded="true"] { background: #f0ece1; border-color: var(--faint); }
 
-.monthnav .picker-panel {
+.picker-panel {
   position: absolute;
   top: calc(100% + 8px);
   left: 50%;
@@ -381,15 +395,15 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   z-index: 5;
   overflow: hidden;
 }
-.monthnav .picker-body { padding: 0; }
+.picker-body { padding: 0; }
 
 /* the three-tab segmented header */
-.monthnav .picker-tabs {
+.picker-tabs {
   display: flex;
   background: var(--card-sun);
   border-bottom: 1px solid var(--rule);
 }
-.monthnav .picker-tab {
+.picker-tab {
   appearance: none;
   flex: 1 1 0;
   cursor: pointer;
@@ -405,10 +419,10 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   position: relative;
   transition: color 0.2s ease, background-color 0.2s ease;
 }
-.monthnav .picker-tab + .picker-tab { border-left: 1px solid var(--rule-soft); }
-.monthnav .picker-tab:hover { color: var(--ink); background: rgba(255, 255, 255, 0.4); }
-.monthnav .picker-tab[aria-selected="true"] { color: var(--vermilion); background: var(--card); }
-.monthnav .picker-tab[aria-selected="true"]::after {
+.picker-tab + .picker-tab { border-left: 1px solid var(--rule-soft); }
+.picker-tab:hover { color: var(--ink); background: rgba(255, 255, 255, 0.4); }
+.picker-tab[aria-selected="true"] { color: var(--vermilion); background: var(--card); }
+.picker-tab[aria-selected="true"]::after {
   content: "";
   position: absolute;
   left: 0; right: 0; bottom: -1px;
@@ -416,13 +430,13 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   background: var(--vermilion);
 }
 
-.monthnav .picker-head {
+.picker-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 14px 16px 10px;
 }
-.monthnav .picker-yr {
+.picker-yr {
   font-family: var(--serif);
   font-size: 16px;
   font-weight: 600;
@@ -432,7 +446,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   font-variant-numeric: lining-nums tabular-nums;
   font-feature-settings: "lnum" 1, "onum" 0, "tnum" 1;
 }
-.monthnav .picker-yr-nav {
+.picker-yr-nav {
   appearance: none;
   cursor: pointer;
   border: none;
@@ -446,17 +460,17 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   border-radius: 6px;
   transition: color 0.2s ease, background-color 0.2s ease;
 }
-.monthnav .picker-yr-nav:hover { color: var(--ink); background: #f0ece1; }
-.monthnav .picker-yr-nav:disabled { opacity: 0.3; cursor: default; }
+.picker-yr-nav:hover { color: var(--ink); background: #f0ece1; }
+.picker-yr-nav:disabled { opacity: 0.3; cursor: default; }
 
 /* English tab: the 3x4 Gregorian-month grid */
-.monthnav .picker-grid {
+.picker-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
   padding: 4px 16px 18px;
 }
-.monthnav .picker-mo {
+.picker-mo {
   appearance: none;
   cursor: pointer;
   border: none;
@@ -469,13 +483,13 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   text-align: center;
   transition: background-color 0.18s ease, color 0.18s ease;
 }
-.monthnav .picker-mo:hover:not(:disabled) { background: #f0ece1; color: var(--ink); }
-.monthnav .picker-mo:disabled { color: var(--rule); cursor: default; }
-.monthnav .picker-mo.current { background: var(--vermilion); color: #fff; }
-.monthnav .picker-mo.current:hover { background: var(--vermilion); }
+.picker-mo:hover:not(:disabled) { background: #f0ece1; color: var(--ink); }
+.picker-mo:disabled { color: var(--rule); cursor: default; }
+.picker-mo.current { background: var(--vermilion); color: #fff; }
+.picker-mo.current:hover { background: var(--vermilion); }
 
 /* Malayalam / Lunar tabs: a column of full-width month rows */
-.monthnav .picker-list {
+.picker-list {
   display: flex;
   flex-direction: column;
   padding: 6px 8px 12px;
@@ -484,7 +498,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
-.monthnav .picker-loading {
+.picker-loading {
   padding: 22px 12px;
   text-align: center;
   color: var(--muted);
@@ -492,7 +506,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   letter-spacing: 0.08em;
 }
 /* "Look up date" footer: link to the festivals reference page */
-.monthnav .picker-foot {
+.picker-foot {
   border-top: 1px solid var(--rule-soft);
   padding: 12px 20px 14px;
   text-align: center;
@@ -502,9 +516,9 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
-.monthnav .picker-foot a { color: var(--vermilion); text-decoration: none; }
-.monthnav .picker-foot a:hover { text-decoration: underline; }
-.monthnav .picker-row {
+.picker-foot a { color: var(--vermilion); text-decoration: none; }
+.picker-foot a:hover { text-decoration: underline; }
+.picker-row {
   appearance: none;
   cursor: pointer;
   border: 0;
@@ -519,30 +533,30 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   text-align: left;
   transition: background-color 0.16s ease;
 }
-.monthnav .picker-row:hover { background: #f0ece1; }
-.monthnav .picker-row .r-lead {
+.picker-row:hover { background: #f0ece1; }
+.picker-row .r-lead {
   display: inline-flex;
   align-items: baseline;
   gap: 9px;
   min-width: 0;
 }
-.monthnav .picker-row .r-name {
+.picker-row .r-name {
   font-family: "Manjari", "Besley", serif;
   font-size: 17px;
   color: var(--ink);
   white-space: nowrap;
 }
-.monthnav .picker-row .r-name.latin {
+.picker-row .r-name.latin {
   font-family: var(--serif);
   font-size: 15px;
   letter-spacing: 0.01em;
 }
 /* "Look up date" rows: long festival names wrap; passed dates go quiet */
-.monthnav .picker-row .r-name.fest { white-space: normal; line-height: 1.3; }
-.monthnav .picker-row.past .r-name,
-.monthnav .picker-row.past .r-when { color: var(--faint); }
+.picker-row .r-name.fest { white-space: normal; line-height: 1.3; }
+.picker-row.past .r-name,
+.picker-row.past .r-when { color: var(--faint); }
 /* Kollavarsham year — an inline caption on Malayalam rows, not a nav axis */
-.monthnav .picker-row .r-kv {
+.picker-row .r-kv {
   font-family: var(--serif);
   font-size: 11.5px;
   color: var(--faint);
@@ -550,7 +564,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.monthnav .picker-row .r-when {
+.picker-row .r-when {
   font-family: var(--serif);
   font-size: 12px;
   color: var(--muted);
@@ -558,15 +572,15 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.monthnav .picker-row .r-when em { font-style: normal; color: var(--ink-faint); }
-.monthnav .picker-row.current { background: var(--vermilion); }
-.monthnav .picker-row.current .r-name,
-.monthnav .picker-row.current .r-when,
-.monthnav .picker-row.current .r-when em { color: #fff; }
-.monthnav .picker-row.current .r-kv { color: rgba(255, 255, 255, 0.7); }
-.monthnav .picker-row.current .r-when { opacity: 0.82; }
+.picker-row .r-when em { font-style: normal; color: var(--ink-faint); }
+.picker-row.current { background: var(--vermilion); }
+.picker-row.current .r-name,
+.picker-row.current .r-when,
+.picker-row.current .r-when em { color: #fff; }
+.picker-row.current .r-kv { color: rgba(255, 255, 255, 0.7); }
+.picker-row.current .r-when { opacity: 0.82; }
 /* adhika masa: the month repeats within the year — mark the 2nd with a + */
-.monthnav .picker-row.adhika .r-name::after {
+.picker-row.adhika .r-name::after {
   content: "+";
   font-family: var(--serif);
   font-size: 15px;
@@ -575,13 +589,8 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   margin-left: 6px;
   vertical-align: baseline;
 }
-.monthnav .picker-row.current.adhika .r-name::after { color: #fff; }
+.picker-row.current.adhika .r-name::after { color: #fff; }
 
-/* phone-only bottom-sheet chrome (hidden on desktop, where .is-sheet
-   is never set) */
-.monthnav .sheet-grip,
-.monthnav .sheet-title,
-.monthnav .sheet-close { display: none; }
 
 /* ------------------------------------------------------- weekday header */
 
@@ -803,7 +812,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
     border-bottom: none;
     padding: 10px 12px 9px;
     display: grid;
-    grid-template-columns: 30px 1fr 30px;
+    grid-template-columns: 36px 1fr 36px;
     align-items: center;
     column-gap: 4px;
     /* horizontal swipe here pages months (attachMonthSwipe); keep the band
@@ -820,14 +829,15 @@ html[data-lang="ml"] .lang-toggle .lt-en {
     align-items: center;
     justify-content: center;
     appearance: none;
-    border: none;
+    padding: 0;
+    border: 1px solid rgba(184, 173, 151, 0.45);
+    border-radius: 50%;
     background: transparent;
-    color: #a99d84;
-    font-family: var(--ui);
-    font-size: 19px;
+    color: #b8ad97;
     line-height: 1;
-    width: 30px;
-    height: 30px;
+    width: 36px;
+    height: 36px;
+    align-self: center;
     cursor: pointer;
   }
   .masthead .mh-prev { grid-column: 1; grid-row: 1 / span 2; }
@@ -900,113 +910,108 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   .monthnav .today-btn:hover { background: #f4e9e4; }
   .dd-back .today-btn:hover { background: rgba(38,32,25,0.05); }
 
-  .monthnav .picker-trigger {
+  .picker-trigger {
     gap: 6px;
     height: 36px;
     padding: 0 12px;
     white-space: nowrap;
   }
-  .monthnav .picker-trigger .pt-main { display: none; }
-  .monthnav .picker-trigger .pt-label { display: inline; }
-  .monthnav .picker-trigger .pt-label,
-  .monthnav .picker-trigger .pt-fixed { font-size: 11.5px; letter-spacing: 0.06em; }
+  .picker-trigger .pt-main { display: none; }
+  .picker-trigger .pt-label { display: inline; }
+  .picker-trigger .pt-label,
+  .picker-trigger .pt-fixed { font-size: 11.5px; letter-spacing: 0.06em; }
 
   .weekdays, .legend { display: none; }
 
-  /* month picker on phones: a full-width bottom sheet over a scrim, instead
-     of the desktop popover anchored to the trigger. The scrim + panel are
-     appended inside .monthnav .picker (so the base picker rules still apply);
-     position:fixed lifts the scrim to the viewport. */
+  /* pickers on phones: a full-screen <dialog>, like the day view. showModal
+     puts it in the browser's top layer, so it always sits above the sticky
+     header + band (a fixed element inside the sticky .monthnav could not).
+     Title bar with ×, then tabs + year head pinned; only the list scrolls. */
   body.sheet-open { overflow: hidden; }
-  .monthnav .picker-scrim {
-    position: fixed;
-    inset: 0;
-    z-index: 40;
-    background: rgba(38, 32, 25, 0.42);
-    display: flex;
-    align-items: flex-end;
+  dialog.picker-sheet {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: var(--card);
+    color: var(--ink);
   }
-  .monthnav .picker-panel.is-sheet {
+  dialog.picker-sheet::backdrop { background: rgba(38, 32, 25, 0.42); }
+  .picker-panel.is-sheet {
     position: static;
     transform: none;
     width: 100%;
-    max-height: 88vh;
+    height: 100%;
     border: none;
-    border-top-left-radius: 20px;
-    border-top-right-radius: 20px;
-    box-shadow: 0 -8px 30px rgba(38, 32, 25, 0.2);
+    border-radius: 0;
+    box-shadow: none;
     display: flex;
     flex-direction: column;
-    animation: sheet-up 0.28s cubic-bezier(0.2, 0.8, 0.25, 1);
+    animation: sheet-up 0.24s cubic-bezier(0.2, 0.8, 0.25, 1);
   }
-  @keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  @keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
   @media (prefers-reduced-motion: reduce) {
-    .monthnav .picker-panel.is-sheet { animation: none; }
+    .picker-panel.is-sheet { animation: none; }
   }
 
-  .monthnav .picker-panel.is-sheet .sheet-grip {
-    display: block;
-    width: 40px;
-    height: 4px;
-    background: var(--rule);
-    border-radius: 999px;
-    margin: 10px auto 4px;
+  .picker-panel.is-sheet .sheet-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     flex: none;
+    padding: 12px 12px 12px 20px;
+    background: var(--ink);
   }
-  .monthnav .picker-panel.is-sheet .sheet-title {
-    display: block;
-    text-align: center;
+  .picker-panel.is-sheet .sheet-title {
     font-family: var(--ui);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--muted);
-    padding: 4px 0 12px;
-    flex: none;
+    color: #f4efe2;
   }
-  .monthnav .picker-panel.is-sheet .picker-tabs { flex: none; }
-  .monthnav .picker-panel.is-sheet .picker-tab { padding: 16px 4px 14px; font-size: 12px; }
-  .monthnav .picker-panel.is-sheet .picker-body {
+  .picker-panel.is-sheet .sheet-x {
+    appearance: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(244, 239, 226, 0.3);
+    background: transparent;
+    color: #f4efe2;
+    font-family: var(--ui);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .picker-panel.is-sheet .picker-tabs { flex: none; }
+  .picker-panel.is-sheet .picker-tab { padding: 16px 4px 14px; font-size: 12px; }
+  .picker-panel.is-sheet .picker-body {
     flex: 1 1 auto;
     min-height: 0;
     display: flex;
     flex-direction: column;
   }
-  .monthnav .picker-panel.is-sheet .picker-head { padding: 16px 18px 12px; flex: none; }
-  .monthnav .picker-panel.is-sheet .picker-yr { font-size: 17px; }
-  .monthnav .picker-panel.is-sheet .picker-yr-nav { font-size: 20px; padding: 8px 14px; }
-  .monthnav .picker-panel.is-sheet .picker-grid { gap: 8px; padding: 6px 16px 22px; }
-  .monthnav .picker-panel.is-sheet .picker-mo { padding: 15px 0; font-size: 14px; }
-  .monthnav .picker-panel.is-sheet .picker-list {
+  .picker-panel.is-sheet .picker-head { padding: 16px 18px 12px; flex: none; }
+  .picker-panel.is-sheet .picker-yr { font-size: 17px; }
+  .picker-panel.is-sheet .picker-yr-nav { font-size: 20px; padding: 8px 14px; }
+  .picker-panel.is-sheet .picker-grid { gap: 8px; padding: 6px 16px 22px; }
+  .picker-panel.is-sheet .picker-mo { padding: 15px 0; font-size: 14px; }
+  .picker-panel.is-sheet .picker-list {
     flex: 1 1 auto;
     min-height: 200px;
     max-height: none;
     padding: 6px 10px 16px;
   }
-  .monthnav .picker-panel.is-sheet .picker-row { padding: 15px 14px; }
-  .monthnav .picker-panel.is-sheet .picker-row .r-name { font-size: 18px; }
-  .monthnav .picker-panel.is-sheet .picker-row .r-name.latin { font-size: 16px; }
-  .monthnav .picker-panel.is-sheet .picker-row .r-kv { font-size: 12px; }
-  .monthnav .picker-panel.is-sheet .picker-row .r-when { font-size: 12.5px; }
-  .monthnav .picker-panel.is-sheet .sheet-close {
-    display: block;
-    flex: none;
-    width: calc(100% - 32px);
-    margin: 4px 16px 16px;
-    padding: 14px 0;
-    text-align: center;
-    background: transparent;
-    border: 1px solid var(--rule);
-    border-radius: 10px;
-    font-family: var(--ui);
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
-    cursor: pointer;
-  }
+  .picker-panel.is-sheet .picker-row { padding: 15px 14px; }
+  .picker-panel.is-sheet .picker-row .r-name { font-size: 18px; }
+  .picker-panel.is-sheet .picker-row .r-name.latin { font-size: 16px; }
+  .picker-panel.is-sheet .picker-row .r-kv { font-size: 12px; }
+  .picker-panel.is-sheet .picker-row .r-when { font-size: 12.5px; }
+  .picker-panel.is-sheet .picker-foot { flex: none; padding-bottom: 18px; }
 
   .grid {
     display: block;
@@ -1085,6 +1090,11 @@ html[data-lang="ml"] .lang-toggle .lt-en {
     gap: 4px;
     padding-top: 4px;
   }
+  /* The column sits on the row's bottom edge (align-self: end, from the
+     desktop grid). Manjari's tall line box lifts Malayalam text level with
+     the big date and the KV number; Besley sits lower in a shorter box, so
+     English mode needs a lift (more for the nakshatram line) to match. */
+  html[data-lang="en"] .cell .pan { padding-bottom: 4px; gap: 7px; }
   /* month strip — shown only on a KV month-start (or the grid's first day),
      on the line where the nakshatram begins */
   .cell .pan .mstrip {
@@ -1166,11 +1176,39 @@ html[data-lang="ml"] .lang-toggle .lt-en {
 }
 #day-detail::backdrop { background: rgba(38, 32, 25, 0.45); }
 
+/* ‹  [weekday / big date, centred]  › — the arrows sit level with the big
+   date (flex-end + margin), which keeps them clear of the × in the corner */
 .dd-head {
   background: var(--ink);
   color: #f4efe2;
-  padding: 26px 40px 22px;
+  padding: 26px 24px 22px;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
 }
+.dd-head .dd-when { flex: 1 1 auto; min-width: 0; text-align: center; }
+.dd-head .dd-nav {
+  appearance: none;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  margin-bottom: 18px;
+  border: 1px solid rgba(184, 173, 151, 0.5);
+  border-radius: 50%;
+  background: transparent;
+  color: #b8ad97;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+.dd-head .dd-nav:hover { background: rgba(184, 173, 151, 0.12); color: #d8cdb5; }
+.dd-head .dd-nav:disabled { opacity: 0.3; cursor: default; background: transparent; }
+.dd-head .dd-nav:focus { outline: none; }
+.dd-head .dd-nav:focus-visible { outline: 2px solid rgba(184, 173, 151, 0.6); outline-offset: 2px; }
 .dd-head .wd {
   font-size: 12px;
   letter-spacing: 0.24em;
@@ -1181,6 +1219,7 @@ html[data-lang="ml"] .lang-toggle .lt-en {
 .dd-head .big {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 14px;
   margin-top: 8px;
 }
@@ -1198,21 +1237,26 @@ html[data-lang="ml"] .lang-toggle .lt-en {
   color: #b8ad97;
 }
 
+/* a quiet text button ("CLOSE ×"), so it doesn't read as a third round
+   button stacked above the › */
 .dd-close {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: 14px;
+  right: 14px;
   appearance: none;
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid rgba(184, 173, 151, 0.5);
-  border-radius: 50%;
+  gap: 6px;
+  padding: 7px 9px;
+  border: none;
+  border-radius: 6px;
   background: transparent;
   color: #b8ad97;
-  font-size: 18px;
+  font-family: var(--ui);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   cursor: pointer;
   line-height: 1;
 }
@@ -1358,8 +1402,9 @@ html[data-lang="ml"] .lang-toggle .lt-en {
     overflow-y: auto;
     border: none;
   }
-  .dd-head { padding: 22px 24px 20px; }
+  .dd-head { padding: 22px 14px 20px; gap: 8px; }
   .dd-head .big .date { font-size: 64px; }
+  .dd-head .dd-nav { margin-bottom: 12px; }
   .dd-body { padding: 8px 24px 30px; }
 
   /* feature blocks: one left-aligned stack, name wraps freely */

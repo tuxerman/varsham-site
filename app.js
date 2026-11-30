@@ -78,6 +78,16 @@
     full: '<svg class="moon" viewBox="0 0 20 20" width="16" height="16"><circle cx="10" cy="10" r="7" fill="none" stroke="#262019" stroke-width="1.8"/></svg>',
     new:  '<svg class="moon" viewBox="0 0 20 20" width="16" height="16"><circle cx="10" cy="10" r="7.5" fill="#262019"/></svg>',
   };
+  // Button icons as SVG: text glyphs (‹ › ×) sit below the centre of their
+  // line box, so they never centre properly in a round button.
+  const svgIcon = (d, size) =>
+    `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" ` +
+    `stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const ICON = {
+    prev:  svgIcon("M15 5l-7 7 7 7", 18),
+    next:  svgIcon("M9 5l7 7-7 7", 18),
+    close: svgIcon("M6 6l12 12M18 6L6 18", 12),
+  };
   const HALF_MOON =
     '<svg viewBox="0 0 20 20" width="14" height="14"><path d="M10 2 a8 8 0 0 1 0 16 a5.5 8 0 0 0 0 -16" fill="#262019"/><circle cx="10" cy="10" r="8" fill="none" stroke="#262019" stroke-width="1"/></svg>';
 
@@ -117,10 +127,10 @@
 
     // masthead — on mobile this is the dark header band with ‹ ›
     const mast = el("div", "masthead");
-    const mhPrev = el("button", "mh-prev", "‹"); mhPrev.disabled = !nb.prev;
+    const mhPrev = el("button", "mh-prev", ICON.prev); mhPrev.disabled = !nb.prev;
     mhPrev.title = "Previous month";
     mhPrev.addEventListener("click", () => { if (nb.prev) location.hash = `#/${nb.prev}`; });
-    const mhNext = el("button", "mh-next", "›"); mhNext.disabled = !nb.next;
+    const mhNext = el("button", "mh-next", ICON.next); mhNext.disabled = !nb.next;
     mhNext.title = "Next month";
     mhNext.addEventListener("click", () => { if (nb.next) location.hash = `#/${nb.next}`; });
     mast.appendChild(mhPrev);
@@ -145,10 +155,10 @@
     const nav = el("div", "monthnav");
     const r1 = el("div", "nav-row nav-jump");
 
-    const bPrev = el("button", "arrow arrow-prev", "‹"); bPrev.disabled = !nb.prev;
+    const bPrev = el("button", "arrow arrow-prev", ICON.prev); bPrev.disabled = !nb.prev;
     bPrev.title = "Previous month";
     bPrev.addEventListener("click", () => { if (nb.prev) location.hash = `#/${nb.prev}`; });
-    const bNext = el("button", "arrow arrow-next", "›"); bNext.disabled = !nb.next;
+    const bNext = el("button", "arrow arrow-next", ICON.next); bNext.disabled = !nb.next;
     bNext.title = "Next month";
     bNext.addEventListener("click", () => { if (nb.next) location.hash = `#/${nb.next}`; });
 
@@ -317,12 +327,16 @@
     const holiday = d.publicHoliday ? "Public" : (d.bankHoliday ? "Bank" : "—");
 
     dlg.innerHTML =
-      `<button class="dd-close" aria-label="Close">×</button>` +
+      `<button class="dd-close" type="button">Close${ICON.close}</button>` +
       `<div class="dd-head">` +
-        `<div class="wd"><span class="disp">${WD_FULL[d.wd]}</span> · ` +
-          `<span class="ml">${esc(d.wdMl)}</span></div>` +
-        `<div class="big"><span class="date disp">${d.g}</span>` +
-          `<span class="mo disp">${gMonth}<br>${gYear}</span></div>` +
+        `<button class="dd-nav dd-prev" type="button" aria-label="Previous day">${ICON.prev}</button>` +
+        `<div class="dd-when">` +
+          `<div class="wd"><span class="disp">${WD_FULL[d.wd]}</span> · ` +
+            `<span class="ml">${esc(d.wdMl)}</span></div>` +
+          `<div class="big"><span class="date disp">${d.g}</span>` +
+            `<span class="mo disp">${gMonth}<br>${gYear}</span></div>` +
+        `</div>` +
+        `<button class="dd-nav dd-next" type="button" aria-label="Next day">${ICON.next}</button>` +
       `</div>` +
       `<div class="dd-body">` +
 
@@ -387,8 +401,43 @@
 
     dlg.querySelector(".dd-close").addEventListener("click", closeDetail);
     dlg.querySelector(".dd-back .today-btn").addEventListener("click", closeDetail);
-    if (typeof dlg.showModal === "function") dlg.showModal();
-    else dlg.setAttribute("open", "");
+    detailDate = d.date;
+    [[".dd-prev", -1], [".dd-next", 1]].forEach(([sel, n]) => {
+      const b = dlg.querySelector(sel);
+      b.disabled = !hasDay(shiftISO(d.date, n));
+      b.addEventListener("click", () => stepDetail(n));
+    });
+    // already open when stepping within a month: only the content changed
+    if (!dlg.open) {
+      if (typeof dlg.showModal === "function") dlg.showModal();
+      else dlg.setAttribute("open", "");
+    }
+    // keep keyboard focus on the arrow that was used, across the re-render
+    if (refocusSel) {
+      const b = dlg.querySelector(refocusSel);
+      if (b && !b.disabled) b.focus();
+      refocusSel = null;
+    }
+  }
+
+  // ‹ › in the day view: step a day, crossing months. location.replace
+  // keeps it to one history entry, so Back still leaves the day view
+  // rather than walking back through every day looked at.
+  let detailDate = null;
+  let refocusSel = null;
+  const shiftISO = (iso, n) => {
+    const [y, m, dd] = iso.split("-").map(Number);
+    return new Date(Date.UTC(y, m - 1, dd + n)).toISOString().slice(0, 10);
+  };
+  const hasDay = (iso) => INDEX.months.includes(iso.slice(0, 7));
+  function stepDetail(n) {
+    if (!detailDate || !dlg.open) return;
+    const target = shiftISO(detailDate, n);
+    if (!hasDay(target)) return;
+    if (document.activeElement && document.activeElement.classList.contains("dd-nav")) {
+      refocusSel = n < 0 ? ".dd-prev" : ".dd-next";
+    }
+    location.replace(`#/${target}`);
   }
 
   // Closing the day view returns the URL to the month (so a shared #/today link
@@ -560,7 +609,7 @@
   // Gregorian-month grid, clamped to what INDEX has), Malayalam
   // (Kollavarsham months as a list), Lunar (Sanskrit amanta months as a
   // list). Picking any entry routes to a Gregorian "YYYY-MM". On phones the
-  // panel is a bottom sheet (see .picker-panel in the max-width:640px block).
+  // panel opens full-screen in a modal <dialog> (dialog.picker-sheet CSS).
   //
   // kind "fest" reuses the same popover/sheet and ‹ year › head for the
   // "Look up date" pill: no tabs, one list of the year's festivals in date
@@ -582,13 +631,18 @@
       `<svg class="pt-caret" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>`;
     wrap.appendChild(trigger);
 
-    let panel = null, scrim = null;
+    // panel: the popover (desktop) or the panel inside sheetDlg (phones)
+    let panel = null, sheetDlg = null;
     let panelYear = Number(monthKey.slice(0, 4));
 
     const closePanel = () => {
       if (!panel) return;
       panel.remove();
-      if (scrim) { scrim.remove(); scrim = null; }
+      if (sheetDlg) {
+        if (sheetDlg.open) sheetDlg.close();
+        sheetDlg.remove();
+        sheetDlg = null;
+      }
       panel = null;
       document.body.classList.remove("sheet-open");
       trigger.setAttribute("aria-expanded", "false");
@@ -596,9 +650,7 @@
       document.removeEventListener("keydown", onKey, true);
     };
     const onOutside = (e) => {
-      if (!wrap.contains(e.target) && !(scrim && scrim.contains(e.target) && e.target !== scrim)) {
-        if (!panel || !panel.contains(e.target)) closePanel();
-      }
+      if (!wrap.contains(e.target) && !(panel && panel.contains(e.target))) closePanel();
     };
     const onKey = (e) => { if (e.key === "Escape") { closePanel(); trigger.focus(); } };
 
@@ -721,8 +773,15 @@
 
     const renderPanel = () => {
       panel.innerHTML = "";
-      if (scrim) panel.appendChild(el("div", "sheet-grip"));
-      if (scrim) panel.appendChild(el("div", "sheet-title disp", title));
+      if (sheetDlg) {
+        const bar = el("div", "sheet-bar");
+        const x = el("button", "sheet-x", "×");
+        x.type = "button";
+        x.setAttribute("aria-label", "Close");
+        x.addEventListener("click", () => { closePanel(); trigger.focus(); });
+        bar.append(el("span", "sheet-title", title), x);
+        panel.appendChild(bar);
+      }
 
       if (!isFest) panel.appendChild(renderTabs());
 
@@ -732,13 +791,6 @@
       if (isFest) {
         panel.appendChild(el("div", "picker-foot disp",
           `<a href="festivals.html">How these dates are worked out&nbsp;›</a>`));
-      }
-
-      if (scrim) {
-        const close = el("button", "sheet-close disp", "Close");
-        close.type = "button";
-        close.addEventListener("click", () => { closePanel(); trigger.focus(); });
-        panel.appendChild(close);
       }
     };
 
@@ -773,23 +825,25 @@
       panelYear = Number(monthKey.slice(0, 4));
       const sheet = window.matchMedia("(max-width: 640px)").matches;
       if (sheet) {
-        // Bottom sheet: scrim + panel both live inside .picker so every
-        // existing `.monthnav .picker-*` rule still applies; the sheet CSS
-        // (in the max-width:640px block) makes the scrim position:fixed.
-        scrim = el("div", "picker-scrim");
-        scrim.addEventListener("click", (e) => { if (e.target === scrim) { closePanel(); trigger.focus(); } });
+        // Full-screen modal <dialog> on <body>: the top layer keeps it above
+        // the sticky header/band; Esc / Android back fire "cancel".
+        sheetDlg = el("dialog", "picker-sheet");
+        sheetDlg.setAttribute("aria-label", title);
+        sheetDlg.addEventListener("cancel", (e) => { e.preventDefault(); closePanel(); trigger.focus(); });
         panel = el("div", "picker-panel is-sheet");
-        scrim.appendChild(panel);
-        wrap.appendChild(scrim);
+        sheetDlg.appendChild(panel);
+        document.body.appendChild(sheetDlg);
         document.body.classList.add("sheet-open");
+        sheetDlg.showModal();
+        renderPanel();
       } else {
         panel = el("div", "picker-panel");
         wrap.appendChild(panel);
+        renderPanel();
+        document.addEventListener("mousedown", onOutside, true);
+        document.addEventListener("keydown", onKey, true);
       }
-      renderPanel();
       trigger.setAttribute("aria-expanded", "true");
-      document.addEventListener("mousedown", onOutside, true);
-      document.addEventListener("keydown", onKey, true);
     });
 
     return wrap;
@@ -911,7 +965,12 @@
   }
 
   window.addEventListener("hashchange", route);
-  window.addEventListener("keydown", (e) => { if (e.key === "Escape" && dlg.open) closeDetail(); });
+  window.addEventListener("keydown", (e) => {
+    if (!dlg.open) return;
+    if (e.key === "Escape") closeDetail();
+    else if (e.key === "ArrowLeft") stepDetail(-1);
+    else if (e.key === "ArrowRight") stepDetail(1);
+  });
 
   // ------------------------------------------------------------- boot
 
