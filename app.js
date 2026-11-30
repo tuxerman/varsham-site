@@ -117,7 +117,7 @@
     const ml = doc.malayalam;
     const nb = neighbours(doc.month);
     const spanned = ml.monthsSpanned;
-    const mlMonthText = spanned.map((m) => m.ml).join(" – ");
+    const mlMonthText = spanned.map((m) => esc(m[lang] || m.ml)).join(" – ");
     const years = ml.kollavarshamYears.join("–");
     const lunarText = (ml.lunarMonthsSpanned || []).join(" – ");
 
@@ -395,12 +395,12 @@
           `<span class="v disp" style="color:var(--muted);font-size:14px">${holiday}</span></div>` +
         `</div>` +
         `<div class="dd-back">` +
-          `<button class="today-btn disp" type="button">&#8249;&nbsp; Back to calendar</button>` +
+          `<button class="back-btn" type="button">&#8249;&nbsp; Back to calendar</button>` +
         `</div>` +
       `</div>`;
 
     dlg.querySelector(".dd-close").addEventListener("click", closeDetail);
-    dlg.querySelector(".dd-back .today-btn").addEventListener("click", closeDetail);
+    dlg.querySelector(".dd-back .back-btn").addEventListener("click", closeDetail);
     detailDate = d.date;
     [[".dd-prev", -1], [".dd-next", 1]].forEach(([sel, n]) => {
       const b = dlg.querySelector(sel);
@@ -720,9 +720,12 @@
           row.addEventListener("click", () => go(r.monthKey, r.date));
           list.appendChild(row);
         });
-        // bring the current month into view (the list can be a screenful)
+        // bring the current month into view (the list can be a screenful) by
+        // scrolling the list only — scrollIntoView would also move the page
         const cur = list.querySelector(".picker-row.current");
-        if (cur) cur.scrollIntoView({ block: "center" });
+        if (cur) {
+          list.scrollTop = cur.offsetTop - list.offsetTop - (list.clientHeight - cur.offsetHeight) / 2;
+        }
       });
     };
 
